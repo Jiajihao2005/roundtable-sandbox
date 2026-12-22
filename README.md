@@ -184,7 +184,7 @@ MIT
 
 ## 作者的其他项目
 
-- [ipf · 增量评审框架](https://github.com/Jiajihao2005/ipf) —— 让 AI 一小步一小步做、每一步先过人确认的增量评审框架（Claude Code / Codex / Cursor 等都能用）。
+- [ai-review-gate · IPF 增量评审框架](https://github.com/Jiajihao2005/ai-review-gate) —— 给 AI 写代码装红绿灯：每走一小步，先过人这一关（Claude Code / Codex / Cursor 等都能用）。
 
 ---
 

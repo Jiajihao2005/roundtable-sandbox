@@ -184,7 +184,7 @@ MIT
 
 ## Other projects by the author
 
-- [ipf · Incremental review framework](https://github.com/Jiajihao2005/ipf) — let AI work in small steps, with a human gate at every step (works with Claude Code / Codex / Cursor, etc.).
+- [ai-review-gate · IPF](https://github.com/Jiajihao2005/ai-review-gate) — a red/green review gate for AI coding agents: one small step at a time, human confirms before it lands (Claude Code / Codex / Cursor, etc.).
 
 ---
 
