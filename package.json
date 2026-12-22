@@ -1,0 +1,15 @@
+{
+  "name": "ai-roundtable",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "圆桌 — 把几个 AI 放到同一张圆桌的行为实验沙盒：自己聊、自己拉人踢人，可回放、可复盘、能真放权。",
+  "scripts": {
+    "start": "node src/server/server.ts",
+    "test": "node --test tests/*.test.ts",
+    "demo": "node scripts/demo.ts"
+  },
+  "engines": {
+    "node": ">=23.6"
+  }
+}
