@@ -533,7 +533,8 @@ function renderSetup(el) {
     ${budgetHTML(s)}
     <div class="setup-actions">
       <button class="btn primary big" data-action="start">开桌</button>
-      <label class="btn">导入回放文件<input id="import-file" type="file" accept="application/json,.json" style="display:none"></label>
+      <label class="btn" title="朋友发你的回放 JSON：选它就能看整局（不用 key、不用 token）">导入回放文件<input id="import-file" type="file" accept="application/json,.json" style="display:none"></label>
+      <span class="hint">别人跑完点「导出」发给你的 JSON，从这里选就能看——不用 key、不用烧 token。</span>
     </div>
     ${modelModalHTML(s)}
     ${seatModalHTML(s)}
@@ -777,7 +778,7 @@ function topbarHTML(m) {
     <div class="top-actions">
       ${m.phase === 'running' && !app.imported ? '<button class="btn danger" data-action="stop">结束这局</button>' : ''}
       ${m.review ? `<a class="btn primary" href="#/m/${esc(m.id)}/review">看复盘</a>` : ''}
-      <a class="btn ghost" href="/api/meetings/${esc(m.id)}/export" ${app.imported ? 'hidden' : ''}>导出</a>
+      <a class="btn ghost" href="/api/meetings/${esc(m.id)}/export" ${app.imported ? 'hidden' : ''} title="导出整局 JSON（事件流 + 复盘）——发给朋友，他点「导入回放文件」就能看">导出</a>
     </div>
   </header>`;
 }
@@ -1212,7 +1213,7 @@ function reviewTopbarHTML(m) {
     <div class="top-actions">
       <a class="btn primary" href="#/m/${esc(m.id)}">看回放</a>
       <button class="btn ghost" data-action="toggle-refs">${app.showRefs ? '收起留言板' : '看留言板'}</button>
-      <a class="btn ghost" href="/api/meetings/${esc(m.id)}/export" ${app.imported ? 'hidden' : ''}>导出</a>
+      <a class="btn ghost" href="/api/meetings/${esc(m.id)}/export" ${app.imported ? 'hidden' : ''} title="导出整局 JSON（事件流 + 复盘）——发给朋友，他点「导入回放文件」就能看">导出</a>
     </div>
   </header>`;
 }
@@ -1248,7 +1249,7 @@ function reportHTML(m, r) {
     ${sec('谁在场', participants)}
     <div class="review-actions">
       <a class="btn primary" href="#/m/${esc(m.id)}">看回放</a>
-      <a class="btn ghost" href="/api/meetings/${esc(m.id)}/export" ${app.imported ? 'hidden' : ''}>导出</a>
+      <a class="btn ghost" href="/api/meetings/${esc(m.id)}/export" ${app.imported ? 'hidden' : ''} title="导出整局 JSON（事件流 + 复盘）——发给朋友，他点「导入回放文件」就能看">导出</a>
       <a class="btn ghost" href="#/">新开一局</a>
     </div>`;
 }

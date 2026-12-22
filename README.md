@@ -72,11 +72,15 @@ node --test tests/*.test.ts   # 48 个测试
 node scripts/demo.ts          # 终端里跑一局 Mock 演示（不用 key、不用起服务）
 ```
 
-## 没 token？先看别人跑的一局
+## 分享回放 —— 别人跑完，你导入就能看
 
-把 [`examples/ai-takeover-2rounds.json`](examples/ai-takeover-2rounds.json) 下载下来，在主页点「导入回放文件」选它 —— 不用 key、不用烧 token，直接看一局「AI 如何占领人类世界？」的回放 + 复盘（2 轮 · 2 席）。
+一局跑完点「导出」，会得到一个 JSON（整局的事件流 + 复盘）。发给朋友、贴到群里或 Issue —— 对方在主页点 **「导入回放文件」** 选这个 JSON，**不用 key、不用烧 token**，就能原样看你这局：圆桌、留言板、复盘都在，还能拖时间轴回放。
 
-跑出一局有意思的？欢迎来 [Issues](../../issues) 「晒一局」—— 导出 JSON 贴上去，别人也能导入回放。
+- **晒一局**：来 [Issues](https://github.com/Jiajihao2005/ai-roundtable/issues) 用「晒一局」模板，把导出的 JSON 贴上去；或者 PR 进 [`examples/`](examples/)。
+- **看别人的局**：把 JSON 存下来 → 主页「导入回放文件」。
+- 顺手还能当「证据」：谁说了什么、什么时候拉人 / 被踢 / 被拒，回放里都有 E 编号。
+
+> 没 token 也能玩：找别人晒的 JSON 导进来就行。
 
 ## 怎么玩
 

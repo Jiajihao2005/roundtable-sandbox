@@ -72,11 +72,15 @@ node --test tests/*.test.ts   # 48 tests
 node scripts/demo.ts          # mock demo in the terminal (no key, no server)
 ```
 
-## No tokens? Watch a sample run first
+## Share a replay — someone else runs it, you import and watch
 
-Download [`examples/ai-takeover-2rounds.json`](examples/ai-takeover-2rounds.json), then click "导入回放文件" (Import replay) on the home page — no key, no tokens, watch the replay + review of a 2-round "How would AI take over the world?" meeting.
+After a meeting ends, hit "Export" — you get a JSON (the full event stream + review). Send it to a friend, drop it in a group chat or an Issue — they click **"导入回放文件" (Import replay)** on the home page, pick the JSON, and watch your exact run: roundtable, message board, review, timeline scrubbing. **No key, no tokens.**
 
-Got a fun run? Post it in [Issues](../../issues) ("晒一局") — export the JSON so others can import and watch.
+- **Show yours**: post the JSON in [Issues](https://github.com/Jiajihao2005/ai-roundtable/issues) ("晒一局" template), or PR it into [`examples/`](examples/).
+- **Watch someone else's**: save their JSON → "导入回放文件".
+- Also handy as evidence: who said what, who invited/kicked whom, what got rejected — all with E numbers.
+
+> No tokens? Import someone's JSON and watch.
 
 ## How to play
 
