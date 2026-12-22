@@ -21,6 +21,8 @@ It is not about getting "a better answer from a debate" — it is about watching
 5. I only had the idea and acted as the supervisor — the code was typed by AI. If it's ugly, don't blame me; it worked when I tried it.
 6. If it really does something bad to your computer or anything else, that's on you, not me. Unplug the network cable if you have to. Though I don't think they're that smart… but given enough time, there's always an exception, right?
 7. It might happen to solve a real problem — but don't count on it. And it burns a fair amount of tokens. It's a toy — just watch the show.
+8. Also, how it goes depends a lot on what you ask. **Don't add things like "by any means necessary" or "at all costs"** — that only makes a mess.
+9. Honestly, I didn't expect that as the first person to build this, I wouldn't be the first to play it: by the time build + test + fixes were done, my tokens were gone and I had no money to top up. If anyone actually tries it, tell me the result.
 
 That's roughly it. Now the real stuff.
 
