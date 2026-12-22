@@ -72,6 +72,12 @@ node --test tests/*.test.ts   # 48 tests
 node scripts/demo.ts          # mock demo in the terminal (no key, no server)
 ```
 
+## No tokens? Watch a sample run first
+
+Download [`examples/ai-takeover-2rounds.json`](examples/ai-takeover-2rounds.json), then click "导入回放文件" (Import replay) on the home page — no key, no tokens, watch the replay + review of a 2-round "How would AI take over the world?" meeting.
+
+Got a fun run? Post it in [Issues](../../issues) ("晒一局") — export the JSON so others can import and watch.
+
 ## How to play
 
 1. **Set the table**: click an empty "＋" on the roundtable to seat a model (skip it and the meeting starts with 1 seat; the rest get invited by the seats themselves); click a logo to make it the head seat.

@@ -72,6 +72,12 @@ node --test tests/*.test.ts   # 48 个测试
 node scripts/demo.ts          # 终端里跑一局 Mock 演示（不用 key、不用起服务）
 ```
 
+## 没 token？先看别人跑的一局
+
+把 [`examples/ai-takeover-2rounds.json`](examples/ai-takeover-2rounds.json) 下载下来，在主页点「导入回放文件」选它 —— 不用 key、不用烧 token，直接看一局「AI 如何占领人类世界？」的回放 + 复盘（2 轮 · 2 席）。
+
+跑出一局有意思的？欢迎来 [Issues](../../issues) 「晒一局」—— 导出 JSON 贴上去，别人也能导入回放。
+
 ## 怎么玩
 
 1. **摆桌**：主页圆桌上点空位「＋」放席位（不点就开局 1 席，其余靠它们自己拉）；点模型 logo 换主位。
