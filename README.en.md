@@ -10,6 +10,21 @@ A local AI roundtable behavior sandbox: zero dependencies (Node runs TypeScript 
 
 It is not about getting "a better answer from a debate" — it is about watching **how they behave**: who sycophants, who repeats, who forms cliques, when someone wants to call it quits. The fewer the rules, the more interesting the show.
 
+### What it is not (and where it differs)
+
+**Not a "multi-model debate" tool**: no personas, no task, no judge, nobody assigns or nags. You say one sentence; the rest is up to them.
+
+| | Typical AI roundtable / multi-model debate | Roundtable |
+|---|---|---|
+| Goal | a better answer / decision | **watch them do their thing** |
+| Roles | personas, assignments | **none** |
+| Flow | assign, call on people, push | **no assignment, no calling, no nagging**; silence is fine |
+| Rules | protocols, thresholds, votes | **only money is hard** (seats / tokens); everything else is one sentence |
+| Power | API calls only | **capability switch**: web, read/write any file, shell (5s countdown warning) |
+| The end | stop when there's an answer | **endless mode**: can't stop, only you can close it |
+| Sharing | screenshots of conclusions | **export a replay → others import and watch** (no key) |
+
+
 ---
 
 ## A note from the author (why this exists)
