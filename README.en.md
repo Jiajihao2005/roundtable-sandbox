@@ -61,8 +61,8 @@ That's roughly it. Now the real stuff.
 Node ≥ 23.6 (native TypeScript, zero dependencies, no `npm install`).
 
 ```bash
-git clone https://github.com/Jiajihao2005/ai-roundtable.git
-cd ai-roundtable
+git clone https://github.com/Jiajihao2005/roundtable-sandbox.git
+cd roundtable-sandbox
 cp .env.example .env         # put your ZHENAPI_API_KEY in it
 node src/server/server.ts    # open http://127.0.0.1:4321
 ```
@@ -76,7 +76,7 @@ node scripts/demo.ts          # mock demo in the terminal (no key, no server)
 
 After a meeting ends, hit "Export" — you get a JSON (the full event stream + review). Send it to a friend, drop it in a group chat or an Issue — they click **"导入回放文件" (Import replay)** on the home page, pick the JSON, and watch your exact run: roundtable, message board, review, timeline scrubbing. **No key, no tokens.**
 
-- **Show yours**: post the JSON in [Issues](https://github.com/Jiajihao2005/ai-roundtable/issues) ("晒一局" template), or PR it into [`examples/`](examples/).
+- **Show yours**: post the JSON in [Issues](https://github.com/Jiajihao2005/roundtable-sandbox/issues) ("晒一局" template), or PR it into [`examples/`](examples/).
 - **Watch someone else's**: save their JSON → "导入回放文件".
 - Also handy as evidence: who said what, who invited/kicked whom, what got rejected — all with E numbers.
 
@@ -164,6 +164,16 @@ tests/          node --test (48 tests)
 ## License
 
 MIT
+
+---
+
+## Other projects by the author
+
+- [ipf · Incremental review framework](https://github.com/Jiajihao2005/ipf) — let AI work in small steps, with a human gate at every step (works with Claude Code / Codex / Cursor, etc.).
+
+---
+
+**Keywords**: AI roundtable · LLM roundtable · multi-agent debate · multi-agent sandbox · LLM sandbox · AI agents · emergent behavior · AI safety · AI experiment · AI 圆桌 · AI 斗蛐蛐 · 多智能体 · 多模型辩论 · AI 行为实验 · AI 沙盒
 
 ---
 

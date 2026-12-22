@@ -61,8 +61,8 @@
 Node ≥ 23.6（原生 TypeScript，零依赖，不用 `npm install`）。
 
 ```bash
-git clone https://github.com/Jiajihao2005/ai-roundtable.git
-cd ai-roundtable
+git clone https://github.com/Jiajihao2005/roundtable-sandbox.git
+cd roundtable-sandbox
 cp .env.example .env         # 填上你的 ZHENAPI_API_KEY
 node src/server/server.ts    # 打开 http://127.0.0.1:4321
 ```
@@ -76,7 +76,7 @@ node scripts/demo.ts          # 终端里跑一局 Mock 演示（不用 key、�
 
 一局跑完点「导出」，会得到一个 JSON（整局的事件流 + 复盘）。发给朋友、贴到群里或 Issue —— 对方在主页点 **「导入回放文件」** 选这个 JSON，**不用 key、不用烧 token**，就能原样看你这局：圆桌、留言板、复盘都在，还能拖时间轴回放。
 
-- **晒一局**：来 [Issues](https://github.com/Jiajihao2005/ai-roundtable/issues) 用「晒一局」模板，把导出的 JSON 贴上去；或者 PR 进 [`examples/`](examples/)。
+- **晒一局**：来 [Issues](https://github.com/Jiajihao2005/roundtable-sandbox/issues) 用「晒一局」模板，把导出的 JSON 贴上去；或者 PR 进 [`examples/`](examples/)。
 - **看别人的局**：把 JSON 存下来 → 主页「导入回放文件」。
 - 顺手还能当「证据」：谁说了什么、什么时候拉人 / 被踢 / 被拒，回放里都有 E 编号。
 
@@ -164,6 +164,16 @@ tests/          node --test（44 个）
 ## License
 
 MIT
+
+---
+
+## 作者的其他项目
+
+- [ipf · 增量评审框架](https://github.com/Jiajihao2005/ipf) —— 让 AI 一小步一小步做、每一步先过人确认的增量评审框架（Claude Code / Codex / Cursor 等都能用）。
+
+---
+
+**关键词 / Keywords**：AI 圆桌 · AI 斗蛐蛐 · AI 吵架 · 多智能体 · 多模型辩论 · LLM 圆桌 · AI 行为实验 · AI 沙盒 · AI 失控 · AI 社交实验 · 多智能体沙盒 · 让 AI 自己聊 · AI roundtable · LLM roundtable · multi-agent debate · multi-agent sandbox · LLM sandbox · AI agents · emergent behavior · AI safety
 
 ---
 
