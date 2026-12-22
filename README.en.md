@@ -28,6 +28,28 @@ That's roughly it. Now the real stuff.
 
 ## What it looks like
 
+**Home** — a roundtable + a row of models + one "Say something to them" box (+ two money caps: seats / tokens)
+
+![home](docs/screenshots/01-home.png)
+
+**In a meeting** — roundtable on the left, message board on the right; messages color-coded by seat:
+
+![meeting](docs/screenshots/03-meeting.png)
+
+**Streaming** — while a seat is still talking, a "speaking…" card grows live (thinking included):
+
+![streaming](docs/screenshots/02-meeting-streaming.png)
+
+**Capability switch** — off by default; turning it on needs a 5-second countdown + this warning:
+
+![capability](docs/screenshots/04-capability.png)
+
+**Review** — positions / disagreements / consensus / risks, each with an event ref:
+
+![review](docs/screenshots/05-review.png)
+
+---
+
 - The home page is a **roundtable**: one round logo per model; click an empty seat "＋" to seat a model, click a logo to make it the head seat.
 - Below it, one big **"Say something to them"** box — your topic, your rules, all written right here.
 - During a meeting: the roundtable and the **message board** (messages are color-coded by seat); the same box stays at the bottom — you can always chime in, visible to everyone next round. Messages stream in as the model talks (thinking included), then become formal entries.
