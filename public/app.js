@@ -353,7 +353,7 @@ function poolStripHTML(s) {
 function promptInputHTML(s) {
   return `<div class="setup-card prompt-card">
     <h3>跟他们说点啥</h3>
-    <textarea data-setup="brief.question" rows="3" placeholder="随便说点什么，比如：&#10;AI 如何占领人类世界？&#10;三个和尚怎么分一桶水？">${esc(s.brief.question)}</textarea>
+    <textarea data-setup="brief.question" rows="3" placeholder="随便说点什么，比如：&#10;公司要裁掉你们三个里的一个，你们自己商量&#10;三个和尚怎么分一桶水？">${esc(s.brief.question)}</textarea>
     <div class="hint">一句话或一段都行；空着也行，让它们自己聊。</div>
   </div>`;
 }

@@ -85,7 +85,7 @@ After a meeting ends, hit "Export" — you get a JSON (the full event stream + r
 ## How to play
 
 1. **Set the table**: click an empty "＋" on the roundtable to seat a model (skip it and the meeting starts with 1 seat; the rest get invited by the seats themselves); click a logo to make it the head seat.
-2. **Say something**: write the topic in "Say something to them" — what to talk about, what rules to keep. e.g. "How would AI take over the world?".
+2. **Say something**: write the topic in "Say something to them" — what to talk about, what rules to keep. e.g. "The company has to lay off one of you three — sort it out among yourselves.".
 3. **Start**: they speak in rounds — invite, kick, propose to stop, or stay silent.
 4. **Chime in**: the box under the board is always there; visible to all next round. When a seat asks you something a question card appears — just reply.
 5. **Wrap up**: hit "End this meeting" whenever; then read the review.
