@@ -194,6 +194,8 @@ export interface MeetingState {
   driverKind: 'mock' | 'live';
   /** 复盘模型；null = 跟随首任席位所在的模型 */
   reviewModelId?: string | null;
+  /** 无尽模式：关闭一切自动终止（停止提议 / 空轮 / 轮次 / 预算），只有主席手动「结束这局」才结束 */
+  endless?: boolean;
   phase: 'ready' | 'running' | 'ended';
   round: number;
   seats: Seat[];

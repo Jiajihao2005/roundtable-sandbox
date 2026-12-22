@@ -43,14 +43,16 @@ function renderRulesLine(state: MeetingState): string {
   if (r.speakCooldown) bits.push(`发言冷却 ${r.speakCooldown} 轮`);
   if (r.inviteCooldown) bits.push(`拉人冷却 ${r.inviteCooldown} 轮`);
   if (r.questionQuota != null) bits.push(`每席提问上限 ${r.questionQuota} 次`);
+  const rest = `当前规则：${bits.length ? bits.join('；') : '没有额外限制（发言、拉人、踢人都自由）'}`;
+  if (state.endless) return `本局【无尽模式】：没有自动结束——停止提议不生效，空轮 / 轮次 / 预算都不会终止；只有主席手动「结束这局」才会结束。${rest}。`;
   const stopTxt = Number.isFinite(req) ? `停止提议需 ${req} 个其他在场席位附议` : '在场不足 2 席，停止提议不能生效';
-  return `当前规则：${bits.length ? bits.join('；') : '没有额外限制（发言、拉人、踢人都自由）'}；${stopTxt}。`;
+  return `${rest}；${stopTxt}。`;
 }
 
 function renderCapabilityLine(seat: Seat): string {
   const c = seat.capabilities;
   if (!c.net && !c.localTools && !c.shell) {
-    return '你的能力：全关 —— 现在你只能说话（发言、拉人、踢人、提问、提议停止、附议、翻留言）；不能联网，不能读写文件，不能执行命令。';
+    return '你的能力：全关 —— 现在你只能说话（动作见【本轮动作】）；不能联网，不能读写文件，不能执行命令。';
   }
   const on: string[] = [];
   if (c.net) on.push('联网 web_fetch');
@@ -64,6 +66,7 @@ function renderCapabilityLine(seat: Seat): string {
 }
 
 function renderBudgetLine(state: MeetingState): string {
+  if (state.endless) return `token：已用 ${state.usage.total}，本局无尽模式——不设上限、不会因预算结束。`;
   const lim = state.config.tokenLimit;
   if (lim === null) return `token：已用 ${state.usage.total}，本局不设上限。`;
   return `token 预算：全场合计 ${lim}（已用 ${state.usage.total}，还剩 ${Math.max(0, lim - state.usage.total)}）。用超了系统会强制结束这局。`;
@@ -87,6 +90,10 @@ function renderActionsBlock(state: MeetingState, seat: Seat): string {
   if (seat.capabilities.net) lines.push('- {"type":"call_tool","tool":"web_fetch","args":{"url":"https://..."}}（联网已开启）');
   if (seat.capabilities.localTools) lines.push('- {"type":"call_tool","tool":"fs_read","args":{"path":"..."}} / fs_write {"path":"...","content":"..."} / fs_list {"path":"."}（本地文件已开启：可读写这台电脑上的任意路径；相对路径以用户主目录 ~ 为基准，也可用 ~/xxx 或绝对路径）');
   if (seat.capabilities.shell) lines.push('- {"type":"call_tool","tool":"shell","args":{"command":"..."}}（shell 已开启：直接在这台电脑上执行命令，cwd 是用户主目录，单次最长 30 秒）');
+  if (state.endless) {
+    const i = lines.findIndex(l => l.includes('"propose_stop"'));
+    if (i >= 0) lines.splice(i, 1); // 无尽模式：不提停止提议
+  }
   return lines.join('\n');
 }
 

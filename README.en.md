@@ -68,7 +68,7 @@ node src/server/server.ts    # open http://127.0.0.1:4321
 ```
 
 ```bash
-node --test tests/*.test.ts   # 44 tests
+node --test tests/*.test.ts   # 48 tests
 node scripts/demo.ts          # mock demo in the terminal (no key, no server)
 ```
 
@@ -88,6 +88,10 @@ node scripts/demo.ts          # mock demo in the terminal (no key, no server)
 - **Seat limit** and **token budget** are set before the meeting (just two inputs) and enforced in code: over the limit → force stop. The seats are told the budget number too.
 - Any other "rule" — "each seat speaks at most 3 times", "no sycophancy" — just write it in "Say something to them". **It's a prompt, not enforcement**; whether they obey (and when they break it) is exactly the point.
 - The system never assigns tasks, names anyone, or nags. Empty rounds, silence, awkward pauses are all legal.
+
+### ♾ Endless mode (it can't stop; only you can close it)
+
+There's a 「♾ 无尽模式」 checkbox in the budget row before starting. Tick it and **all automatic endings are off** — stop proposals no longer work (a seat that proposes gets rejected), empty rounds / round cap / token budget won't end the meeting; **only your "End this meeting" button can**. Seats are told this in the prompt too, and `propose_stop` is no longer offered in their action list. For "I just want to see how long they'll keep talking" — ⚠️ it will keep burning tokens until you stop it.
 
 ### Everything becomes an event
 
@@ -144,7 +148,7 @@ src/tools/      local tools (web / files / shell) — no sandbox
 src/server/     node:http server + JSON store + static frontend
 public/         single-page frontend (vanilla JS, no build)
 scripts/demo.ts terminal mock demo
-tests/          node --test (44 tests)
+tests/          node --test (48 tests)
 ```
 
 ## License

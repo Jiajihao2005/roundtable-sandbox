@@ -124,6 +124,8 @@ export interface CreateMeetingInput {
   reviewModelId?: string | null;
   /** 开局预置席位（含种子在内，按 S1、S2… 顺序）；缺省 = 只有种子一席 */
   initialSeats?: string[];
+  /** 无尽模式：关掉一切自动终止，只有手动能结束 */
+  endless?: boolean;
   paceMs?: number;
 }
 
@@ -188,6 +190,7 @@ export function createMeeting(input: CreateMeetingInput): MeetingState {
     rules: defaultRules(config),
     driverKind: input.driverKind ?? 'mock',
     reviewModelId,
+    endless: input.endless === true,
     phase: 'ready',
     round: 0,
     seats,
@@ -224,6 +227,8 @@ export function startMeeting(state: MeetingState): void {
 
 export function terminate(state: MeetingState, reason: TerminationReason, detail?: string, eventText?: string): void {
   if (state.termination) return;
+  // 无尽模式：一切自动终止都关掉，只有 manual（主席手动「结束这局」）能终止
+  if (state.endless && reason !== 'manual') return;
   state.termination = { reason, round: state.round, detail };
   state.phase = 'ended';
   state.endedAtMs = Date.now();
@@ -241,6 +246,7 @@ export function terminate(state: MeetingState, reason: TerminationReason, detail
 }
 
 export function terminateBudget(state: MeetingState): boolean {
+  if (state.endless) return false; // 无尽模式：预算也不会让它停
   if (overTokenBudget(state)) {
     terminate(state, 'budget_tokens', `token 预算耗尽（${state.usage.total}/${state.config.tokenLimit}）`);
     return true;
@@ -661,6 +667,7 @@ function applyProposeStop(state: MeetingState, round: number, seat: Seat, a: Rec
   const base = { stopReason, claims: norm.claims };
   if (!stopReason) return recordRejected(state, round, seat, 'propose_stop', base, '格式不完整：缺 reason');
   if (!norm.ok) return recordRejected(state, round, seat, 'propose_stop', base, '格式不完整：缺 claims（可为空数组表示无共识）');
+  if (state.endless) return recordRejected(state, round, seat, 'propose_stop', base, '本局是无尽模式：停止提议不生效——只有主席手动「结束这局」才会结束');
   if (presentSeats(state).length < 2) return recordRejected(state, round, seat, 'propose_stop', base, '单席不可停止：在场席位不足 2，停止提议不能生效');
   if (state.config.minStopRound > 0 && round < state.config.minStopRound) return recordRejected(state, round, seat, 'propose_stop', base, `讨论还不够充分：前 ${state.config.minStopRound} 轮不能提议停止`);
   pushEvent(state, { round, type: 'propose_stop', actor: seat.id, status: 'open', ...base, proposedRound: round });
@@ -782,8 +789,8 @@ async function applyAction(state: MeetingState, round: number, seat: Seat, raw: 
     pushEvent(state, { round, type: 'rejected_action', actor: seat.id, status: 'rejected', actionType: type, raw: truncate(JSON.stringify(raw), 300), reason: `未知动作类型：${type}` });
     return 'rejected';
   }
-  // 预算校验放在动作执行前
-  if (overBudget(state)) {
+  // 预算校验放在动作执行前（无尽模式不拦）
+  if (!state.endless && overBudget(state)) {
     terminateBudget(state);
     recordUnprocessed(state, round, seat, raw);
     return 'unprocessed';
@@ -852,6 +859,7 @@ export function finishRound(state: MeetingState, round: number, outcome: SettleO
   }
   if (state.termination) return;
 
+  if (state.endless) return; // 无尽模式：不自动结束（空轮 / 轮次 / 预算都不触发）
   const cfg = state.config;
   if (overTokenBudget(state)) { terminate(state, 'budget_tokens', `token 预算耗尽（${state.usage.total}/${cfg.tokenLimit}）`); return; }
   if (overTimeBudget(state)) { terminate(state, 'budget_time', `时间预算耗尽（${elapsedSec(state)}s/${cfg.timeLimitSec}s）`); return; }

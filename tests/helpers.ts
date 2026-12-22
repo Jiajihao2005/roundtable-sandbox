@@ -42,13 +42,14 @@ export class ScriptDriver implements ModelDriver {
   }
 }
 
-export function mk(overrides: { config?: Record<string, unknown>; pool?: ModelDef[]; seed?: string; brief?: Record<string, string>; initialSeats?: string[] } = {}): MeetingState {
+export function mk(overrides: { config?: Record<string, unknown>; pool?: ModelDef[]; seed?: string; brief?: Record<string, string>; initialSeats?: string[]; endless?: boolean } = {}): MeetingState {
   const state = createMeeting({
     brief: { title: '测试局', description: '描述', question: '测试问题是什么？', deliverable: '测试交付物', stakes: '测试赌注', ...(overrides.brief ?? {}) },
     config: { ...TEST_CONFIG, ...(overrides.config ?? {}) },
     pool: overrides.pool ?? POOL,
     seedModelId: overrides.seed ?? 'mock-alpha',
     initialSeats: overrides.initialSeats,
+    endless: overrides.endless,
     driverKind: 'mock',
   });
   startMeeting(state);

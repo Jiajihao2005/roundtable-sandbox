@@ -60,9 +60,9 @@ export async function runRound(state: MeetingState, driver: ModelDriver, toolRun
     live.error = err;
 
     if (state.termination) break;
-    if (overBudget(state)) {
+    if (!state.endless && overBudget(state)) {
       terminateBudget(state);
-      break;
+      if (state.termination) break;
     }
   }
 

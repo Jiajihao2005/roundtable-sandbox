@@ -264,6 +264,7 @@ function initialSetup() {
     initialSeats: [],
     reviewModelId: '',
     driverKind: 'live',
+    endless: false,
     config: { ...d.config },
   };
 }
@@ -511,8 +512,9 @@ function seatModalHTML(s) {
 function budgetHTML(s) {
   return `<div class="budget-row">
     <label>最多 <input id="budget-seats" type="number" min="2" max="16" value="${esc(s.config.maxSeats ?? 8)}"> 席</label>
-    <label>最多 <input id="budget-tokens" type="number" min="1" placeholder="不限" value="${s.config.tokenLimit == null ? '' : esc(s.config.tokenLimit)}"> token</label>
-    <span class="hint">就这两件花钱的事写死在代码里：席位上限 / token 预算（留空 = 不限）。用超了自动终止。</span>
+    <label>最多 <input id="budget-tokens" type="number" min="1" placeholder="不限" value="${s.config.tokenLimit == null ? '' : esc(s.config.tokenLimit)}" ${s.endless ? 'disabled' : ''}> token</label>
+    <label class="endless-chk"><input type="checkbox" id="budget-endless" ${s.endless ? 'checked' : ''}> ♾ 无尽模式（停不了，只能手动关）</label>
+    <span class="hint">${s.endless ? '无尽模式：没有自动结束——停止提议不生效，空轮 / 轮次 / token 都不会让它停；只有「结束这局」能关。' : '就这两件花钱的事写死在代码里：席位上限 / token 预算（留空 = 不限）。用超了自动终止。'}</span>
   </div>`;
 }
 
@@ -564,8 +566,10 @@ async function startFromSetup() {
       s.config.tokenLimit = n;
     }
   }
+  const endlessEl = document.getElementById('budget-endless');
+  s.endless = !!(endlessEl && endlessEl.checked);
   const out = { ...s.config };
-  const payload = { brief: s.brief, config: out, pool, seedModelId: seed.id, initialSeats: [seed.id, ...(s.initialSeats || [])], driverKind: 'live', reviewModelId: s.reviewModelId || null, paceMs: 250 };
+  const payload = { brief: s.brief, config: out, pool, seedModelId: seed.id, initialSeats: [seed.id, ...(s.initialSeats || [])], driverKind: 'live', reviewModelId: s.reviewModelId || null, endless: !!s.endless, paceMs: 250 };
   try {
     const res = await api('/api/meetings', { method: 'POST', body: payload });
     app.replaySeq = null;
@@ -765,6 +769,7 @@ function topbarHTML(m) {
     <div class="stats">
       <span class="stat">第 <b>${m.round}</b> 轮</span>
       <span class="stat">在场 <b>${present}</b> 席</span>
+      ${m.endless ? '<span class="status-pill endless">♾ 无尽模式</span>' : ''}
       <span class="status-pill ${pill.cls}">${pill.txt}</span>
       <span class="stat">已用 <b>${fmtTokens(m.usage.total)}</b> token</span>
       <span class="stat">时长 <b id="elapsed">${elapsedText(m)}</b></span>
@@ -1439,6 +1444,8 @@ document.addEventListener('change', async (ev) => {
   } else if (t.id === 'budget-seats') {
     const n = Number(t.value);
     if (Number.isInteger(n) && n >= 2 && n <= 16 && app.setup) { app.setup.config.maxSeats = n; render(); }
+  } else if (t.id === 'budget-endless') {
+    if (app.setup) { app.setup.endless = t.checked; render(); }
   } else if (t.dataset.infFor) {
     const target = document.getElementById(t.dataset.infFor);
     if (target) target.disabled = t.checked;

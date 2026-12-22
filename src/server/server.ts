@@ -229,6 +229,7 @@ const server = http.createServer(async (req, res) => {
           seedModelId: String(body.seedModelId ?? ''),
           driverKind: body.driverKind === 'live' ? 'live' : 'mock',
           reviewModelId: typeof body.reviewModelId === 'string' && body.reviewModelId ? body.reviewModelId : null,
+          endless: body.endless === true,
           initialSeats: Array.isArray(body.initialSeats) ? body.initialSeats : undefined,
           paceMs: typeof body.paceMs === 'number' && body.paceMs >= 0 ? body.paceMs : undefined,
         });
