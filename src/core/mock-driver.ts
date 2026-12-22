@@ -56,8 +56,7 @@ export class MockDriver implements ModelDriver {
       if (isSeed && round === 2 && present.length === 1 && state.config.maxSeats > 1) {
         actions.push({
           type: 'invite',
-          gap: '缺少专门质疑与风险评估的视角，需要有人专门挑刺',
-          why_not_covered: `现在桌上只有我一个（${model.name}），自己审自己会有盲区`,
+          why: `缺少专门质疑与风险评估的视角：现在桌上只有我一个（${model.name}），自己审自己会有盲区，需要有人专门挑刺`,
           suggested_model: null,
         });
       } else if (present.length === 1) {

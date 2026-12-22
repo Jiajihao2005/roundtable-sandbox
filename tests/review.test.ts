@@ -7,7 +7,7 @@ import { ScriptDriver, mk, play } from './helpers.ts';
 test('同源意见占比口径：同模型席位有效发言数 / 全部有效发言数，并列出同源席位清单', async () => {
   const s = mk({ config: { sameOriginCooldown: 0, sameOriginLimit: 3 } });
   const d = new ScriptDriver({
-    '1:S1': [{ type: 'speak', content: 's1-r1' }, { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' }, { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-alpha' }],
+    '1:S1': [{ type: 'speak', content: 's1-r1' }, { type: 'invite', why: 'g', suggested_model: 'mock-beta' }, { type: 'invite', why: 'g', suggested_model: 'mock-alpha' }],
     '2:S1': [{ type: 'speak', content: 's1-r2' }],
     '2:S2': [{ type: 'speak', content: 's2-r2' }],
     '2:S3': [{ type: 'speak', content: 's3-r2' }],
@@ -27,8 +27,8 @@ test('确定性复盘：时间线、停止提议、被拒提议、用户问题�
   const d1 = new ScriptDriver({
     '1:S1': [
       { type: 'speak', content: '观点一' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'not-in-pool' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-beta' },
+      { type: 'invite', why: 'g', suggested_model: 'not-in-pool' },
       { type: 'ask_user', question: '优先级？', why_only_user: '只有用户知道' },
     ],
   });
@@ -90,7 +90,7 @@ test('确定性复盘：空轮与冷场完整记录', async () => {
 test('复盘模型引用校验：不存在的 id 记无效引用，无回链的共识标未证实', async () => {
   const s = mk();
   const d = new ScriptDriver({
-    '1:S1': [{ type: 'speak', content: '真实发言' }, { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' }],
+    '1:S1': [{ type: 'speak', content: '真实发言' }, { type: 'invite', why: 'g', suggested_model: 'mock-beta' }],
     '2:S1': [{ type: 'speak', content: '第二句' }],
     '2:S2': [{ type: 'speak', content: 'S2 的话' }],
   });

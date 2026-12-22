@@ -64,7 +64,7 @@ export function formatEvent(e: BoardEvent, state: MeetingState): string {
       return `${id} [席位 ${e.actor}] 发言：${String(e.content ?? '')}`;
     }
     case 'invite': {
-      const orig = `缺口：${e.gap ?? ''}；为什么现有覆盖不了：${e.whyNotCovered ?? ''}；建议模型：${e.suggestedModel ?? 'null'}`;
+      const orig = `为什么想拉他：${e.why ?? e.gap ?? ''}；建议模型：${e.suggestedModel ?? 'null'}`;
       const mLabel = modelLabel(state, e.modelId) || String(e.modelName ?? '');
       if (e.status === 'applied') return `${id} [席位 ${e.actor}] 提议拉人（已生效）：${orig}；结果=${e.seatId} 加入（模型 ${mLabel}）`;
       if (e.status === 'pending') return `${id} [席位 ${e.actor}] 提议拉人（待附议，需 ${e.thresholdAtOpen ?? state.config.inviteEndorsementThreshold} 个其他在场席位附议）：${orig}；预期模型=${mLabel}`;

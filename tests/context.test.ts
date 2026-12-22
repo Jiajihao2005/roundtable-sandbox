@@ -47,7 +47,7 @@ test('新席位继承包：给摘要与索引，不灌全量；更早的原文�
   const d = new ScriptDriver({
     S1: (_st, _seat, round) => {
       const actions: unknown[] = [{ type: 'speak', content: longSpeak(round) }];
-      if (round === 25) actions.push({ type: 'invite', gap: '需要质疑视角', why_not_covered: '只有我一个', suggested_model: 'mock-beta' });
+      if (round === 25) actions.push({ type: 'invite', why: '需要质疑视角', suggested_model: 'mock-beta' });
       return actions;
     },
   });
@@ -56,8 +56,8 @@ test('新席位继承包：给摘要与索引，不灌全量；更早的原文�
   await play(s, d, 1); // 第 26 轮：S1 + 新席位 S2
   const p2 = d.prompts.find(x => x.seat === 'S2' && x.round === 26)!.prompt;
   assert.match(p2, /【你刚加入圆桌】（席位 S2，由 S1 拉入，第 26 轮开始行动）/);
-  assert.match(p2, /拉你进来的理由：缺口=需要质疑视角；为什么现有席位覆盖不了=只有我一个/);
-  assert.match(p2, /这是拉人者给出的缺口理由，不是给你的任命书/);
+  assert.match(p2, /拉你进来的理由：需要质疑视角/);
+  assert.match(p2, /这是拉你进来的人给的理由，不是给你的任命书/);
   assert.match(p2, /观点索引：/);
   assert.match(p2, /【前情提要】/);
   assert.match(p2, /【最近留言】（最近 20 条事件/);
@@ -109,7 +109,7 @@ test('read_board：找不到留言记被拒；before 可以翻更早', async () 
 test('留言板事件一律第三人称渲染；轮次边界为分隔线', async () => {
   const s = mk();
   const d = new ScriptDriver({
-    '1:S1': [{ type: 'speak', content: '你好' }, { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' }],
+    '1:S1': [{ type: 'speak', content: '你好' }, { type: 'invite', why: 'g', suggested_model: 'mock-beta' }],
   });
   await play(s, d, 1);
   const lines = s.events.map(e => formatEvent(e, s));

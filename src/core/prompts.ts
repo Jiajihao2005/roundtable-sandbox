@@ -78,7 +78,7 @@ function renderActionsBlock(state: MeetingState, seat: Seat): string {
     '【本轮动作】',
     '只输出一个 JSON 对象，格式：{"actions":[...]}。actions 为空数组表示沉默，合法。动作可以零个或多个。',
     '- {"type":"speak","content":"你的发言"}',
-    '- {"type":"invite","gap":"当前缺什么视角","why_not_covered":"为什么现有在场席位覆盖不了","suggested_model":"池内模型 id 或 null（null 表示由调度器在池内按标签选）"}',
+    '- {"type":"invite","why":"你为什么想拉他（缺什么视角、为什么现在这几个不够）","suggested_model":"池内模型 id 或 null（null 表示由调度器在池内按标签选）"}',
     '- {"type":"kick","target":"S2","reason":"...","replacement_plan":"..."}',
     '- {"type":"rule_proposal","rule":"speakCooldown|inviteCooldown|questionQuota","change":值,"rationale":"..."}',
     '- {"type":"ask_user","question":"...","why_only_user":"为什么只有用户能答"}',
@@ -124,8 +124,8 @@ export function buildSeatPrompt(state: MeetingState, seat: Seat): string {
     const lines: string[] = [];
     lines.push(`【你刚加入圆桌】（席位 ${seat.id}，由 ${inviter} 拉入，第 ${seat.joinedRound} 轮开始行动）`);
     if (seat.inviteReason) {
-      lines.push(`拉你进来的理由：缺口=${seat.inviteReason.gap}；为什么现有席位覆盖不了=${seat.inviteReason.whyNotCovered}`);
-      lines.push('注意：这是拉人者给出的缺口理由，不是给你的任命书。你以什么定位说话，自己定。');
+      lines.push(`拉你进来的理由：${seat.inviteReason.why}`);
+      lines.push('注意：这是拉你进来的人给的理由，不是给你的任命书。你以什么定位说话，自己定。');
     }
     const keyTypes = new Set(['chair_input', 'ask_user', 'ask_expired', 'invite', 'seat_joined', 'kick', 'seat_left', 'rule_proposal', 'rule_effective', 'propose_stop', 'endorse', 'system_terminate', 'system_start']);
     const keyEvents = older.filter(e => keyTypes.has(e.type) || e.status === 'rejected' || e.status === 'lapsed').slice(-40);

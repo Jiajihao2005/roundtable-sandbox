@@ -326,7 +326,7 @@ function normalizeClaims(a: Record<string, unknown>): { ok: boolean; claims: Cla
 function canonicalPayload(type: string, a: Record<string, unknown>): Record<string, unknown> {
   switch (type) {
     case 'speak': return { content: str(a.content) };
-    case 'invite': return { gap: str(a.gap), whyNotCovered: str(a.why_not_covered), suggestedModel: typeof a.suggested_model === 'string' ? a.suggested_model : null };
+    case 'invite': return { why: str(a.why ?? a.reason ?? a.gap ?? a.why_not_covered), suggestedModel: typeof a.suggested_model === 'string' ? a.suggested_model : null };
     case 'kick': return { target: str(a.target), kickReason: str(a.reason), replacementPlan: str(a.replacement_plan) };
     case 'rule_proposal': return { rule: str(a.rule), change: a.change, rationale: str(a.rationale) };
     case 'ask_user': return { question: str(a.question), whyOnlyUser: str(a.why_only_user) };
@@ -400,12 +400,11 @@ function applySpeak(state: MeetingState, round: number, seat: Seat, a: Record<st
 }
 
 async function applyInvite(state: MeetingState, round: number, seat: Seat, a: Record<string, unknown>, existing?: BoardEvent): Promise<ApplyResult> {
-  const gap = str(a.gap).trim();
-  const why = str(a.why_not_covered).trim();
+  const why = str(a.why ?? a.reason ?? a.gap ?? a.why_not_covered).trim();
   const sugRaw = a.suggested_model;
   const sugStr = typeof sugRaw === 'string' ? sugRaw.trim() : '';
   const suggested = sugStr && sugStr.toLowerCase() !== 'null' && sugStr.toLowerCase() !== 'none' ? sugStr : null;
-  const payload = { gap, whyNotCovered: why, suggestedModel: suggested };
+  const payload = { why, suggestedModel: suggested };
 
   const rejectI = (reason: string): ApplyResult => {
     if (existing) {
@@ -416,7 +415,7 @@ async function applyInvite(state: MeetingState, round: number, seat: Seat, a: Re
     return recordRejected(state, round, seat, 'invite', payload, reason);
   };
 
-  if (!gap || !why) return rejectI('格式不完整：缺 gap 或 why_not_covered');
+  if (!why) return rejectI('格式不完整：缺 why —— 你为什么想拉他？');
 
   const cfg = state.config;
   const present0 = presentSeats(state);
@@ -427,7 +426,7 @@ async function applyInvite(state: MeetingState, round: number, seat: Seat, a: Re
     model = state.pool.find(m => m.id === suggested || m.name === suggested);
     if (!model) return rejectI('模型池无匹配');
   } else {
-    model = pickPoolModel(state, `${gap} ${why}`);
+    model = pickPoolModel(state, `${why}`);
     if (!model) return rejectI('模型池无匹配');
   }
 
@@ -444,11 +443,6 @@ async function applyInvite(state: MeetingState, round: number, seat: Seat, a: Re
   if (kickedRounds.length && round - Math.max(...kickedRounds) < cfg.reinviteAfterKickCooldown) {
     return rejectI(`被踢冷却（${cfg.reinviteAfterKickCooldown} 轮内不可拉回）`);
   }
-
-  const dup = state.events.some(e =>
-    e.type === 'invite' && e.id !== existing?.id && e.modelId === model!.id &&
-    (e.status === 'pending' || (e.status === 'applied' && e.round === round)));
-  if (dup) return rejectI('重复拉人');
 
   if (state.rules.inviteCooldown > 0 && seat.lastInviteRound != null && round - seat.lastInviteRound <= state.rules.inviteCooldown) {
     return rejectI(`拉人冷却（${state.rules.inviteCooldown} 轮）`);
@@ -479,7 +473,7 @@ async function applyInvite(state: MeetingState, round: number, seat: Seat, a: Re
     joinedRound: round + 1,
     invitedRound: round,
     invitedBy: seat.id,
-    inviteReason: { gap, whyNotCovered: why },
+    inviteReason: { why },
     status: 'present',
     capabilities: { net: false, localTools: false, shell: false },
     lastSpeakRound: null,
@@ -725,7 +719,7 @@ async function applyEndorse(state: MeetingState, round: number, seat: Seat, a: R
       return 'accepted';
     }
     target.endorsersAtEffect = endorsersOf(state, target.id);
-    return applyInvite(state, round, proposer, { gap: target.gap, why_not_covered: target.whyNotCovered, suggested_model: target.suggestedModel ?? null }, target);
+    return applyInvite(state, round, proposer, { why: target.why, suggested_model: target.suggestedModel ?? null }, target);
   }
 
   // 踢人投票达标后执行

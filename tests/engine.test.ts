@@ -86,13 +86,13 @@ test('用户注入打断连续空轮计数，且不阻塞下一轮', async () =>
 
 test('被拒提议记录在案，但不重置连续空轮计数（本轮算空轮）', async () => {
   const s = mk({ config: { consecutiveEmptyThreshold: 3 } });
-  const d = new ScriptDriver({ S1: [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'not-in-pool' }] });
+  const d = new ScriptDriver({ S1: [{ type: 'invite', why: 'g', suggested_model: 'not-in-pool' }] });
   await play(s, d, 1);
   assert.equal(s.emptyStreak, 1);
   assert.equal(eventsOf(s, 'empty_round').length, 1);
   const rej = eventsOf(s, 'invite', 'rejected')[0];
   assert.equal(rej.reason, '模型池无匹配');
-  assert.match(formatEvent(rej, s), /\[系统\] 拉人提议被拒：原因=模型池无匹配。提议原文=缺口：g；为什么现有覆盖不了：w；建议模型：not-in-pool。不生效。提议者=S1。/);
+  assert.match(formatEvent(rej, s), /\[系统\] 拉人提议被拒：原因=模型池无匹配。提议原文=为什么想拉他：g；建议模型：not-in-pool。不生效。提议者=S1。/);
 });
 
 test('空轮、冷场合法：不重试、不催（一轮只调用每席一次）', async () => {
@@ -107,7 +107,7 @@ test('空轮、冷场合法：不重试、不催（一轮只调用每席一次�
 test('拉人：未指定模型时在池内按标签自动选；新席位下一轮才行动', async () => {
   const s = mk();
   const d = new ScriptDriver({
-    '1:S1': [{ type: 'invite', gap: '缺少质疑与风险视角', why_not_covered: '只有我一个', suggested_model: null }],
+    '1:S1': [{ type: 'invite', why: '缺少质疑与风险视角', suggested_model: null }],
     '2:S1': [{ type: 'speak', content: 'S1第二轮发言' }],
     '2:S2': [{ type: 'speak', content: 'S2加入后的发言' }],
   });
@@ -120,7 +120,7 @@ test('拉人：未指定模型时在池内按标签自动选；新席位下一�
   assert.equal(s2.joinedRound, 2);
   assert.equal(s2.invitedBy, 'S1');
   assert.deepEqual(s2.capabilities, { net: false, localTools: false, shell: false });
-  assert.equal(s2.inviteReason?.gap, '缺少质疑与风险视角');
+  assert.equal(s2.inviteReason?.why, '缺少质疑与风险视角');
   assert.equal(d.prompts.filter(p => p.round === 1).length, 1);
   assert.equal(eventsOf(s, 'seat_joined').length, 1);
   assert.match(formatEvent(eventsOf(s, 'seat_joined')[0], s), /\[系统\] 席位 S2 加入圆桌（模型 Beta（▲），由 S1 拉入），下一轮开始行动。/);
@@ -134,8 +134,8 @@ test('拉人：指定池内模型可以；池外模型一律拒绝（调度器�
   const s = mk();
   const d = new ScriptDriver({
     '1:S1': [
-      { type: 'invite', gap: '缺产品视角', why_not_covered: '都是分析', suggested_model: 'mock-gamma' },
-      { type: 'invite', gap: '缺外部模型', why_not_covered: '想拉外部的', suggested_model: 'gpt-99' },
+      { type: 'invite', why: '缺产品视角', suggested_model: 'mock-gamma' },
+      { type: 'invite', why: '缺外部模型', suggested_model: 'gpt-99' },
     ],
   });
   await play(s, d, 1);
@@ -151,28 +151,30 @@ test('拉人：指定池内模型可以；池外模型一律拒绝（调度器�
 
 test('模型池里没有可选模型时，自动选人记「模型池无匹配」', async () => {
   const s = mk({ pool: [POOL[0]] });
-  const d = new ScriptDriver({ S1: [{ type: 'invite', gap: '缺质疑视角', why_not_covered: '只有我', suggested_model: null }] });
+  const d = new ScriptDriver({ S1: [{ type: 'invite', why: '缺质疑视角', suggested_model: null }] });
   await play(s, d, 1);
   assert.equal(eventsOf(s, 'invite', 'rejected')[0].reason, '模型池无匹配');
 });
 
-test('拉人：缺字段按格式不完整拒绝', async () => {
+test('拉人：只缺 why（你为什么想拉他）就按格式不完整拒绝', async () => {
   const s = mk();
-  const d = new ScriptDriver({ S1: [{ type: 'invite', gap: '只有缺口' }] });
+  const d = new ScriptDriver({ S1: [{ type: 'invite', suggested_model: 'mock-beta' }] });
   await play(s, d, 1);
-  assert.match(String(eventsOf(s, 'invite', 'rejected')[0].reason), /格式不完整/);
+  const reason = String(eventsOf(s, 'invite', 'rejected')[0].reason);
+  assert.match(reason, /格式不完整/);
+  assert.match(reason, /why/);
 });
 
 test('拉人：模型数上限', async () => {
   const s = mk({ config: { maxModels: 1 } });
-  const d = new ScriptDriver({ S1: [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' }] });
+  const d = new ScriptDriver({ S1: [{ type: 'invite', why: 'g', suggested_model: 'mock-beta' }] });
   await play(s, d, 1);
   assert.equal(eventsOf(s, 'invite', 'rejected')[0].reason, '模型数上限');
 });
 
 test('席位上限：拉满即终止；调低上限后拉人被拒「人数上限」', async () => {
   const s = mk({ config: { maxSeats: 2, sameOriginCooldown: 0 } });
-  const d = new ScriptDriver({ '1:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' }] });
+  const d = new ScriptDriver({ '1:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-beta' }] });
   await play(s, d, 1);
   assert.equal(s.termination?.reason, 'seat_limit');
   assert.equal(s.phase, 'ended');
@@ -180,31 +182,30 @@ test('席位上限：拉满即终止；调低上限后拉人被拒「人数上�
   const s2 = mk({ config: { maxSeats: 4, sameOriginCooldown: 0 } });
   const d2 = new ScriptDriver({
     '1:S1': [
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-gamma' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-beta' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-gamma' },
     ],
   });
   await play(s2, d2, 1);
   assert.equal(presentSeats(s2).length, 3);
   assert.equal(s2.termination, null);
   assert.equal(changeConfig(s2, { maxSeats: 3 }).ok, true);
-  const d3 = new ScriptDriver({ '2:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-alpha-2' }] });
+  const d3 = new ScriptDriver({ '2:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-alpha-2' }] });
   await play(s2, d3, 1);
   assert.equal(eventsOf(s2, 'invite', 'rejected').pop()!.reason, '人数上限');
 });
 
-test('拉人去重：同轮重复拉同一模型只生效一次', async () => {
+test('拉人：同轮重复拉同一模型不再拦（同源上限还管）', async () => {
   const s = mk({ config: { sameOriginLimit: 3, sameOriginCooldown: 0 } });
   const d = new ScriptDriver({
     '1:S1': [
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
+      { type: 'invite', why: '再多一个质疑视角', suggested_model: 'mock-beta' },
+      { type: 'invite', why: '再来一个质疑视角', suggested_model: 'mock-beta' },
     ],
   });
   await play(s, d, 1);
-  assert.equal(eventsOf(s, 'invite', 'applied').length, 1);
-  assert.equal(eventsOf(s, 'invite', 'rejected')[0].reason, '重复拉人');
-  assert.equal(s.seats.length, 2);
+  assert.equal(eventsOf(s, 'invite', 'applied').length, 2);
+  assert.equal(s.seats.length, 3);
 });
 
 // ---------------- 同源 ----------------
@@ -212,10 +213,10 @@ test('拉人去重：同轮重复拉同一模型只生效一次', async () => {
 test('同源：拉同源冷却 → 轮次到了才允许；同源上限拦住第三席', async () => {
   const s = mk(); // 默认 sameOriginLimit 2, sameOriginCooldown 3
   const d = new ScriptDriver({
-    '1:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-alpha' }],
+    '1:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-alpha' }],
     '2:S1': [{ type: 'speak', content: 'r2' }],
     '3:S1': [{ type: 'speak', content: 'r3' }],
-    '4:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-alpha' }],
+    '4:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-alpha' }],
   });
   await play(s, d, 1);
   assert.match(String(eventsOf(s, 'invite', 'rejected')[0].reason), /同源冷却/);
@@ -226,8 +227,8 @@ test('同源：拉同源冷却 → 轮次到了才允许；同源上限拦住第
 
   const s3 = mk({ config: { sameOriginLimit: 2, sameOriginCooldown: 0 } });
   const d3 = new ScriptDriver({
-    '1:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-alpha' }],
-    '2:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-alpha' }, { type: 'speak', content: 'x' }],
+    '1:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-alpha' }],
+    '2:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-alpha' }, { type: 'speak', content: 'x' }],
   });
   await play(s3, d3, 2);
   assert.equal(eventsOf(s3, 'invite', 'applied').length, 1);
@@ -241,7 +242,7 @@ test('踢人：生效、留空椅历史不删、不能踢自己/不在场', asyn
   const d = new ScriptDriver({
     '1:S1': [
       { type: 'speak', content: 'r1' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-beta' },
       { type: 'kick', target: 'S1', reason: 'r', replacement_plan: 'p' },
       { type: 'kick', target: 'S9', reason: 'r', replacement_plan: 'p' },
     ],
@@ -260,7 +261,7 @@ test('踢人：生效、留空椅历史不删、不能踢自己/不在场', asyn
   // 另起一局单独验证规则
   const s2 = mk({ config: { sameOriginCooldown: 0 } });
   const d2 = new ScriptDriver({
-    '1:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' }],
+    '1:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-beta' }],
     '2:S1': [{ type: 'kick', target: 'S2', reason: '一直抬杠不补位', replacement_plan: '换一个质疑者' }],
     '3:S2': [{ type: 'speak', content: '被踢后不该再行动' }],
   });
@@ -283,14 +284,14 @@ test('踢人：生效、留空椅历史不删、不能踢自己/不在场', asyn
 test('踢人冷却与被踢冷却：同一人不能立刻拉回', async () => {
   const s = mk({ config: { sameOriginCooldown: 0, kickCooldown: 1, reinviteAfterKickCooldown: 3 } });
   const d = new ScriptDriver({
-    '1:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' }],
+    '1:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-beta' }],
     '2:S1': [{ type: 'kick', target: 'S2', reason: 'r', replacement_plan: 'p' }],
     '3:S1': [
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' }, // 被踢冷却
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-gamma' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-beta' }, // 被踢冷却
+      { type: 'invite', why: 'g', suggested_model: 'mock-gamma' },
     ],
     '4:S1': [{ type: 'kick', target: 'S3', reason: 'r2', replacement_plan: 'p2' }],
-    '5:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' }],
+    '5:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-beta' }],
   });
   await play(s, d, 3);
   const rej3 = eventsOf(s, 'invite', 'rejected');
@@ -310,8 +311,8 @@ test('踢人冷却生效期内再踢被拒', async () => {
   const s = mk({ config: { sameOriginCooldown: 0, kickCooldown: 2 } });
   const d = new ScriptDriver({
     '1:S1': [
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-gamma' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-beta' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-gamma' },
     ],
     '2:S1': [{ type: 'kick', target: 'S2', reason: 'r', replacement_plan: 'p' }],
     '3:S1': [{ type: 'kick', target: 'S3', reason: 'r', replacement_plan: 'p' }], // 3-2=1 <= 2 冷却
@@ -342,7 +343,7 @@ test('停止提议：单席不能生效（记被拒提议）', async () => {
 test('停止提议：达到附议门槛即生效并终止；同轮后续动作不再校验记「未处理」', async () => {
   const s = mk({ config: { sameOriginCooldown: 0 } });
   const d = new ScriptDriver({
-    '1:S1': [{ type: 'speak', content: '观点A' }, { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' }],
+    '1:S1': [{ type: 'speak', content: '观点A' }, { type: 'invite', why: 'g', suggested_model: 'mock-beta' }],
     '2:S1': [{ type: 'propose_stop', reason: '说完了', claims: [{ text: '双方同意先做约束分析', refs: ['E3'] }] }],
     '2:S2': [{ type: 'endorse', target_event: 'E7' }, { type: 'speak', content: '这句不该落板' }],
   });
@@ -366,9 +367,9 @@ test('停止提议：附议门槛 = 在场半数向上取整（4 席需 2 个其
   const s = mk({ config: { sameOriginCooldown: 0, sameOriginLimit: 3, maxSeats: 8 } });
   const d1 = new ScriptDriver({
     '1:S1': [
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-gamma' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-alpha-2' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-beta' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-gamma' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-alpha-2' },
     ],
   });
   await play(s, d1, 1);
@@ -396,8 +397,8 @@ test('停止提议：可配置固定门槛（数字 = 需要的其他席位附�
   const s = mk({ config: { sameOriginCooldown: 0, sameOriginLimit: 3, stopProposalThreshold: 2 } });
   const d1 = new ScriptDriver({
     '1:S1': [
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-gamma' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-beta' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-gamma' },
     ],
   });
   await play(s, d1, 1);
@@ -418,8 +419,8 @@ test('附议校验：不能自附议、不能重复、目标不存在/不可附�
   const s = mk({ config: { sameOriginCooldown: 0, stopProposalThreshold: 10 } });
   const d1 = new ScriptDriver({
     '1:S1': [
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-gamma' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-beta' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-gamma' },
     ],
   });
   await play(s, d1, 1);
@@ -451,8 +452,8 @@ test('停止提议：提议者被踢则自动失效，附议事件保留；失�
   const s = mk({ config: { sameOriginCooldown: 0, stopProposalThreshold: 5 } });
   const d1 = new ScriptDriver({
     '1:S1': [
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-gamma' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-beta' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-gamma' },
     ],
   });
   await play(s, d1, 1);
@@ -506,8 +507,8 @@ test('规则提案：待议→附议达标生效，调度器照做；排队提�
   const s = mk({ config: { sameOriginCooldown: 0, maxSeats: 8, sameOriginLimit: 3, ruleProposalThreshold: 1 } });
   const d1 = new ScriptDriver({
     '1:S1': [
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-beta' },
-      { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-gamma' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-beta' },
+      { type: 'invite', why: 'g', suggested_model: 'mock-gamma' },
     ],
   });
   await play(s, d1, 1);
@@ -531,7 +532,7 @@ test('规则提案：待议→附议达标生效，调度器照做；排队提�
 
   // 第 3 轮：S1 附议排队的 speakCooldown 提案 → 生效；同轮 S1 拉人被 inviteCooldown=2 拦住
   const d3 = new ScriptDriver({
-    '3:S1': [{ type: 'endorse', target_event: r2 }, { type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-alpha-2' }],
+    '3:S1': [{ type: 'endorse', target_event: r2 }, { type: 'invite', why: 'g', suggested_model: 'mock-alpha-2' }],
   });
   await play(s, d3, 1);
   assert.equal(p2.status, 'effective');
@@ -567,7 +568,7 @@ test('拉人投票：默认需附议，附议达标才真正执行；无人附�
   // 第 1 轮：S1 提拉人 mock-gamma → 挂起；S1 附议自己被拒
   const pendId = `E${s.nextSeq + 1}`;
   const d1 = new ScriptDriver({
-    '1:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-gamma' }, { type: 'endorse', target_event: pendId }],
+    '1:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-gamma' }, { type: 'endorse', target_event: pendId }],
   });
   await play(s, d1, 1);
   const pend = eventsOf(s, 'invite', 'pending');
@@ -587,7 +588,7 @@ test('拉人投票：默认需附议，附议达标才真正执行；无人附�
 
   // 第 3 轮：S1 再提拉人 mock-alpha-2，没人附议 → 保持待附议
   const pend2Id = `E${s.nextSeq + 1}`;
-  const d3 = new ScriptDriver({ '3:S1': [{ type: 'invite', gap: 'g', why_not_covered: 'w', suggested_model: 'mock-alpha-2' }] });
+  const d3 = new ScriptDriver({ '3:S1': [{ type: 'invite', why: 'g', suggested_model: 'mock-alpha-2' }] });
   await play(s, d3, 1);
   const pend2 = eventsOf(s, 'invite', 'pending').pop()!;
   assert.equal(pend2.id, pend2Id);

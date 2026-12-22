@@ -61,7 +61,7 @@ export interface Seat {
   joinedRound: number; // 从这一轮开始行动
   invitedRound: number; // 被拉入的轮次（种子为 0）
   invitedBy: string | null;
-  inviteReason: { gap: string; whyNotCovered: string } | null;
+  inviteReason: { why: string } | null;
   status: 'present' | 'kicked';
   kickedRound?: number;
   kickedBy?: string;
